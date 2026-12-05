@@ -41,7 +41,7 @@ Quantum-Walk-and-Heat-Diffusion/
     ├── fig_scaling.py     # Scaling up to n = 400 and Figure 5
     ├── fig_circuit.py     # Qiskit n = 2 circuit simulation and Figure 6
     ├── fig_disorder.py    # Sparse full-graph disorder runs up to n = 12 and Figure 7
-    └── make_spectral_gif.py  # Animated Figure 1 GIF for the README
+    └── make_spectral_gif.py  # Animated Figure 1 GIFs for the README
 ```
 
 ---
@@ -75,57 +75,12 @@ pdflatex paper.tex && pdflatex paper.tex
 
 ---
 
-## Visual Walkthrough
+## Space-Time Evolution (Figure 1)
 
-### 1. Diffusion vs. quantum walk on a cycle
-On a 101-vertex cycle ($L = 2I - A$), heat diffusion spreads diffusively ($\sigma \sim \sqrt{2t}$), whereas the quantum walk moves as two interfering ballistic fronts ($\sigma \sim \sqrt{2}\,t$). Faster spreading alone does not give an algorithmic speedup—the rest of the paper asks which graph symmetries do.
-
-<p align="center">
-  <img src="figures/fig_spectral.png" width="90%" alt="Diffusion and quantum walk on a 101-vertex cycle" />
-</p>
-
-### 2. Grover search on the complete graph
-On $K_N$, evolving under $H = L$ for $t = \pi/N$ reproduces Grover's diffusion operator $2|s\rangle\langle s| - I$. Vertex symmetry confines the walk to a two-dimensional plane, giving the $O(\sqrt{N})$ quadratic speedup.
+On a 101-vertex cycle ($L = 2I - A$), classical diffusion stays localised around the starting vertex, whereas the quantum walk fans out linearly with crisp interference fringes.
 
 <p align="center">
-  <img src="figures/fig_grover.png" width="88%" alt="Grover search as a quantum walk on K_N" />
-</p>
-
-### 3. Welded trees: valley vs. flat line
-Joining two depth-$n$ binary trees with a random cycle preserves the $(2n+2)$-dimensional subspace of uniform level states. Classically, branching creates a valley that traps the walker in the middle; quantumly, the line is flat and a coherent pulse crosses straight to the exit.
-
-<p align="center">
-  <img src="figures/fig_welded.png" width="90%" alt="Classical diffusion vs. quantum walk on the welded tree" />
-</p>
-
-### 4. Scaling and separation
-Up to $n = 400$, the quantum front reaches the exit in linear time $t_0 \approx 0.71\,n$ (with $5/6$ average transmission across the weld) and polynomially decaying peak probability, while the classical random walk takes $\Theta(2^n)$ steps.
-
-<p align="center">
-  <img src="figures/fig_scaling.png" width="90%" alt="Arrival time, success probability, and classical vs. quantum scaling" />
-</p>
-
-| Quantity | Classical | Quantum |
-| :--- | :--- | :--- |
-| **Transport time** | Mean random-walk hitting time: $\Theta(2^n)$ discrete steps | First exit peak: $O(n)$ continuous evolution time |
-| **Exit probability** | Stationary occupation under diffusion: $1/N$ | First-peak probability: approximately power-law decay in simulations |
-| **Query complexity** | Exponential lower bound: $2^{\Omega(n)}$ | Polynomial upper bound: $\mathrm{poly}(n)$ |
-
-*The first two rows summarise simulated walk dynamics; the third states the black-box oracle separation proved by Childs et al. (2003).*
-
-### 5. Circuit synthesis in Qiskit ($n = 2$)
-Using a precomputed three-edge colouring $A = A_1 + A_2 + A_3$, each pairing step compiles into reversible oracle calls and controlled swap phases combined via a first-order product formula. On the 14-vertex, 10-qubit instance, $s = 8$ steps give exit probability $0.834$ against $0.825$ exact.
-
-<p align="center">
-  <img src="figures/circuit_qiskit.png" width="58%" alt="Qiskit circuit for one colour step" />
-  <img src="figures/fig_circuit.png" width="34%" alt="Exact walk vs. Qiskit circuit exit probability" />
-</p>
-
-### 6. Breaking the symmetry
-Adding static random on-site energies $H = A + W\sum_v \xi_v |v\rangle\langle v|$ keeps the walk unitary while breaking level symmetry. Full-graph simulations up to $n = 12$ ($16{,}382$ vertices) show amplitude leaking off the column subspace, with an empirical weak-disorder collapse against $W^2 t_{\mathrm{peak}}$.
-
-<p align="center">
-  <img src="figures/fig_disorder.png" width="88%" alt="Full-graph welded-tree simulations with static on-site disorder" />
+  <img src="figures/fig_spacetime.gif" width="88%" alt="Animated space-time maps of diffusion and quantum walk on a 101-vertex cycle" />
 </p>
 
 ---

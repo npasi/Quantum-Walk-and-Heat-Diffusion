@@ -107,7 +107,7 @@
     \vspace{4pt}
     \centering
     \textbf{Code:}\enspace
-    \href{https://github.com/npasi/Quantum-Walk}{\texttt{https://github.com/npasi/Quantum-Walk}}
+    \href{https://github.com/npasi/Quantum-Walk-and-Heat-Diffusion}{\texttt{https://github.com/npasi/Quantum-Walk-and-Heat-Diffusion}}
   \end{minipage}
 \end{center}
 \vspace{6pt}
@@ -173,10 +173,12 @@ rederive two known results: Grover's diffusion operator is the quantum walk on
 $K_N$ run for a time $\pi/N$ (Section~\ref{sec:grover}), and the quantum walk
 on the welded tree is a particle on a line of $2n+2$ sites
 (Section~\ref{sec:reduction}). We then use the line for our own analysis
-(Sections~\ref{sec:crossing} to~\ref{sec:disorder}): how fast the walker
+(Sections~\ref{sec:crossing} to~\ref{sec:classical}): how fast the walker
 crosses, how much of it passes the weld, how the success probability falls
-with $n$, how the walk runs as a circuit in Qiskit, and what happens when the
-symmetry is broken.
+with $n$, how the walk runs as a circuit in Qiskit, and why a classical random
+walker takes exponentially long to cross. Section~\ref{sec:discussion} then
+discusses oracle complexity, symmetry-breaking disorder, and the scope of our
+experiments.
 Our welded-tree study follows three connected steps: the exact invariant
 column subspace, the distinction between propagation, success probability,
 and oracle complexity, and a small-scale circuit implementation.
@@ -730,165 +732,145 @@ $0.825$ with $s=32$ ($192$ calls), and $10^4$ simulated measurements at $s=8$
 return the exit $8313$ times. Since the first-order product error scales as
 $O(t^2/s)$, the coloured-oracle count grows polynomially with evolution time.
 
-\subsection{Why classical algorithms fail}
+\subsection{Classical random-walk hitting time}
 \label{sec:classical}
 
-\paragraph{The random walk.}
-A walker stepping to a random neighbour uses one query per step. Reflecting the
-valley of Section~\ref{sec:versus}, the probability of moving towards the exit
-is $p_j=2/3$ in the left tree, $p_j=1/3$ in the right tree, and $p_0=1$ at the
-entrance. Writing $\mu_j$ for the expected number of discrete steps from level
-$j$ to $j+1$, conditioning on the first step yields $\mu_0=1$ and
-$\mu_j=1/p_j+(1-p_j)\mu_{j-1}/p_j$. Thus $\mu_j$ stays bounded in the left tree
-but grows exponentially beyond the weld, giving roughly $12\cdot2^{n}$ steps in
-total: $1.2\times10^{4}$ at $n=10$ and $1.3\times10^{13}$ at $n=40$
-(Figure~\ref{fig:scaling}c). By contrast, the quantum first-peak protocol has
-an expected \emph{total physical evolution time} $\tpeak/\Ppeak$ of about $16$
-and $107$, respectively (a dynamical comparison rather than an oracle-query
-count). Direct random-walk simulation at $n=6$ agrees with the recurrence
-($750\pm11$ versus $751$ steps).
+Consider a classical walker that moves to a uniformly random neighbour at each
+discrete step. In the left tree, two of the three neighbours of an internal
+vertex lead towards the weld. In the right tree, the situation reverses: two
+neighbours lead back towards the weld, while only one leads towards the exit.
+The walker therefore experiences a statistical bias towards the centre, and
+crossing the right tree requires repeatedly advancing against that bias.
 
-\paragraph{Any classical algorithm.}
-A smarter classical algorithm can remember every vertex it has visited, yet the
-lower bound of~\cite{childs2003} shows in three steps that memory does not
-help. First, vertex names are random $2n$-bit strings of which only a fraction
-$\sim 2^{-n}$ are valid, so blind guessing fails and the algorithm can only
-expand a connected subgraph around the entrance. Second, until that subgraph
-reaches the exit or closes a cycle, it is a tree whose random labels reveal
-nothing about depth, leaving the algorithm unable to distinguish forward from
-backward edges in the right tree. Third, any explored tree of at most $2^{n/6}$
-vertices embedded randomly in the welded tree hits the exit or closes a cycle
-with probability at most $3\cdot2^{-n/6}$, because escaping requires many
-consecutive lucky choices and closing a cycle requires two branches to collide
-behind the weld.
-
-The random cycle is essential here: if the leaves of the two trees were glued
-directly, the middle vertices would have degree $2$ and a classical algorithm
-could locate the exit in $O(n^2)$ steps~\cite{childs2003}. Adding the random
-cycle gives every vertex except the two roots degree $3$, concealing the weld.
-
-\begin{table}[tb]
-\centering
-\caption{Three distinct comparisons for welded-tree traversal. The first two
-rows characterise the simulated walks; only the last row expresses the
-algorithmic black-box separation proved in Ref.~\cite{childs2003}.}
-\label{tab:comparison}
-\footnotesize
-\begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}XX@{}}
-\toprule
-Quantity & Classical & Quantum \\
-\midrule
-Propagation cost & Mean \emph{discrete} random-walk hitting time
-$\Theta(2^n)$ & First arrival/peak of the \emph{continuous-time} walk,
-$O(n)$ \\
-Success probability & Stationary exit occupation $1/N$;
-probability of eventual hitting is $1$ & At the first peak,
-$P_{\mathrm{exit}}$ decreases polynomially in numerical fits;
-a finite-time inverse-polynomial success guarantee follows from
-Ref.~\cite{childs2003} \\
-Black-box oracle complexity & Exponential lower bound for
-general classical algorithms on random instances & Polynomial upper
-bound for the theoretical quantum algorithm using the original oracle
-model (not the $6s$ coloured-oracle count of Fig.~\ref{fig:circuit}) \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Table~\ref{tab:comparison} keeps these three notions of cost separate:
-Figure~\ref{fig:scaling}(c) contrasts discrete steps with continuous evolution
-time purely as a dynamical illustration, whereas black-box query complexity
-depends on the oracle model and its implementation cost.
-
-\subsection{Breaking the symmetry}
-\label{sec:disorder}
-
-Because the column-state reduction relies on identical local structure within
-each level, we tested its robustness by simulating the full graph with random
-on-site energies, $H=A+W\sum_v\xi_v\ket{v}\bra{v}$, where each $\xi_v$ is drawn
-independently and uniformly from $[-1,1]$. Unlike decoherence, this static
-disorder keeps the evolution unitary while breaking level symmetry. Whereas the
-reduced line model is diagonalised directly, here we evolve the sparse
-full-graph Hamiltonian (up to $16{,}382$ vertices at $n=12$) with SciPy's
-\texttt{expm\_multiply}, recording the largest exit probability before
-$1.5\,\tpeak$ averaged over disorder realisations for $n=6,8,10,12$
-(Figure~\ref{fig:disorder}).
-
-In the tested weak-disorder regime, the curves approximately collapse against
-$W^2\tpeak$:
-\begin{equation}
- \frac{P_{\mathrm{exit}}(W)}{P_{\mathrm{exit}}(0)}
- \approx e^{-cW^2\tpeak},\qquad c\approx0.28.
- \label{eq:disorder}
-\end{equation}
-Physically, distinct vertex energies introduce mismatched phases within each
-level, letting amplitude leak out of the column subspace and weakening coherent
-arrival at the exit. At $n=10$ and $W=0.6$, the weight remaining in the column
-subspace drops to about $0.45$ and the relative exit probability to $0.41$; in
-a control where all vertices on a given level share the same random energy, the
-column subspace is preserved exactly and the relative exit probability stays
-higher (about $0.66$). Within the tested regime, Eq.~\eqref{eq:disorder}
-suggests a weak-disorder tolerance $W=O(n^{-1/2})$---an empirical trend rather
-than a general decay law.
-
-\begin{figure}[tb]
- \centering
- \includegraphics[width=0.80\textwidth]{figures/fig_disorder.pdf}
- \caption{Full-graph welded-tree simulations with random on-site energies.
- (a) Maximum exit probability up to $1.5\,\tpeak$, relative to the clean
- walk. (b) Approximate weak-disorder collapse versus $W^2\tpeak$, with an
- empirical fit (dashed). (c) Weight in the column subspace for $n=10$.}
- \label{fig:disorder}
-\end{figure}
+A first-step analysis across successive levels shows that this bias produces an
+exponentially growing expected hitting time,
+\[
+  \mathbb{E}[T_{\mathrm{hit}}]=\Theta(2^n),
+\]
+amounting to roughly $12\cdot2^n$ steps (Figure~\ref{fig:scaling}c); direct
+simulation at $n=6$ agrees closely ($750\pm11$ versus $751$ steps). This
+exponential cost, however, applies only to this memoryless random walk. It does
+not by itself rule out a smarter classical algorithm that remembers visited
+vertices and adapts its search, a distinction we address in
+Section~\ref{sec:discussion}.
 
 % =====================================================================
 \needspace{10\baselineskip}
 \section{Discussion and outlook}
 \label{sec:discussion}
 
-\paragraph{What makes the speedup possible.}
-In both examples the graph has a symmetry that makes many vertices equivalent, and a quantum walk started in a symmetric state stays in
-a small subspace, of dimension $2$ on $K_N$ and $2n+2$ on the welded tree.
-Inside it the walk moves coherently, as a rotation in the first case and as a
-wave on a line in the second. Diffusion has the same symmetry but gains
-nothing from it, because probabilities see a valley where amplitudes see a
-flat line. The small invariant subspaces explain the coherent motion but are
-not, by themselves, proofs of computational speedup. In the welded-tree
-problem, success probability and efficient implementation in the oracle
-model complete the argument.
+\paragraph{From quantum dynamics to algorithmic speedup.}
+Both examples share the same structural mechanism: symmetry confines the walk
+to a small invariant subspace. A two-dimensional rotation plane in Grover
+search, and a $(2n+2)$-dimensional chain on the welded tree along which a wave
+front propagates coherently to the exit. Classical diffusion shares this
+symmetry but gains nothing from it, seeing a central valley where amplitudes
+see a flat line.
 
-\paragraph{What our simulations show and do not show.}
-The simulations show the mechanism: the reduction to a line is exact, the
-crossing time is linear in $n$, and the success probability falls only like a
-power of $n$. They do not prove the separation between quantum and classical
-algorithms. First, we mostly measure evolution time, while the theorem counts oracle
-queries; we built the circuit that links the two only for $n=2$ and did not
-study how its cost grows with $n$. Second, our classical data
-are for the random walk only; that no other algorithm does better is the
-content of the lower bound, which we cannot test numerically. Third, the line model is a tool for the analysis: the algorithm itself does
-not know which level a vertex is on.
+Subspace reduction explains the dynamics, yet an algorithmic speedup also
+requires sufficient success probability and efficient oracle implementation. On
+the classical side, difficulty extends far beyond a memoryless random walk.
+Random $2n$-bit vertex labels reveal neither depth nor distance, and the random
+cycle gives every non-root vertex degree three, concealing the weld. Even a
+classical algorithm that records visited vertices and adapts its search
+uncovers no reliable local clue towards the exit. Childs
+\emph{et al.}~\cite{childs2003} proved that any classical algorithm requires
+exponentially many queries in this black-box model, whereas the quantum walk
+succeeds with polynomially many. Table~\ref{tab:comparison} separates our
+dynamical simulations from that theoretical oracle-query separation.
 
+\begin{table}[tb]
+\centering
+\caption{Three distinct comparisons for welded-tree traversal.
+The first two rows describe dynamical quantities, while the
+third states the black-box oracle separation proved
+in Ref.~\cite{childs2003}.}
+\label{tab:comparison}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}XX@{}}
+\toprule
+Quantity & Classical & Quantum \\
+\midrule
+Transport time
+& Mean random-walk hitting time:
+  $\Theta(2^n)$ discrete steps
+& First exit peak:
+  $O(n)$ continuous evolution time \\
 
-\paragraph{Limitations of the result.}
-The welded-tree problem is an oracle problem that was built to separate
-quantum from classical computation, and it has no known practical use. The
-speedup also needs the symmetry to be exact: in Section~\ref{sec:disorder} our empirical fit suggests a disorder tolerance on the scale of
-$1/\sqrt{n}$ in the tested regime. This may matter for physical
-realisation of such a walk~\cite{keating2007}, though not for the oracle
-problem itself. Finally, the walk finds the exit but not a path to it;
-whether one can be found efficiently is still open~\cite{childs2023}.
+Exit probability
+& Stationary occupation under diffusion:
+  $1/N$
+& First-peak probability:
+  approximately power-law decay in simulations \\
 
-\paragraph{Related work and outlook.}
-Babbush \emph{et al.}~\cite{babbush2023} build a quantum algorithm for
-simulating exponentially many coupled classical oscillators under sparse
-oracle access. In Section~VI.A they map the welded-tree lower bound onto a
-local kinetic-energy estimation task: starting the entrance mass with nonzero
-velocity, one must estimate the exit mass's kinetic energy after polynomial
-evolution time. This gives an exponential classical-oracle lower bound for that
-specific estimation problem (rather than claiming every oscillator simulation
-is classically hard). Natural next steps are to benchmark query costs for
-larger trees and to examine other forms of symmetry-breaking disorder.
+Query complexity
+& Exponential lower bound:
+  $2^{\Omega(n)}$
+& Polynomial upper bound:
+  $\operatorname{poly}(n)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Robustness under symmetry-breaking disorder.}
+Because the column reduction relies on identical local structure within each
+level, we tested its sensitivity by simulating the full graph (up to $n=12$, or
+$16{,}382$ vertices) with static random on-site energies
+$H=A+W\sum_v\xi_v\ket{v}\bra{v}$ ($\xi_v\in[-1,1]$ uniform) on fixed edges.
+Unlike decoherence, this perturbation stays unitary, but mismatched phases
+within each level leak amplitude off the column subspace and suppress the peak
+exit probability (Figure~\ref{fig:disorder}). Across $n=6$ to $12$, the
+weak-disorder data collapse approximately against $W^2\tpeak$ as an empirical
+exponential trend (roughly $W\sim n^{-1/2}$ within the tested regime, not a
+general decay law). At $n=10$ and $W=0.6$, column-subspace weight drops to
+about $0.45$ and relative exit probability to $0.41$; a control giving every
+vertex in a level the same random energy preserves the subspace exactly yet
+still lowers relative exit probability to $0.66$, showing that subspace
+invariance alone does not guarantee optimal transport. While this sensitivity
+does not affect the abstract oracle model, nor settle other forms of
+disorder, it constrains physical realisations~\cite{keating2007}.
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figures/fig_disorder.pdf}
+  \caption{Full-graph simulations with static random on-site energies
+  ($n=6$--$12$): (a) relative peak exit probability up to $1.5\,\tpeak$;
+  (b) empirical weak-disorder collapse against $W^2\tpeak$ (dashed fit);
+  (c) remaining column-subspace weight at $n=10$.}
+  \label{fig:disorder}
+\end{figure}
+
+\paragraph{Scope and limitations.}
+Our analysis and simulations verify the exact line reduction, explain the
+linear crossing time and constant weld transmission, track the empirical
+first-peak decay, and probe on-site disorder. They do not independently prove
+the black-box separation of Ref.~\cite{childs2003}: comparing a random walk
+with continuous-time evolution illustrates the dynamics, whereas the general
+classical lower bound is purely theoretical. Similarly, our $n=2$ Qiskit
+circuit compiles the walk using precomputed coloured oracles without measuring
+the cost of building a colouring from an uncoloured oracle or its scaling with
+$n$. Finally, the line model is strictly analytical; the algorithm sees only
+random vertex labels, never levels.
+
+\paragraph{Broader context and outlook.}
+Although the welded tree is an oracle benchmark rather than a practical search
+algorithm, its lower bound reaches beyond graphs: Babbush
+\emph{et al.}~\cite{babbush2023} (Section~VI.A) map it onto estimating the exit
+mass's kinetic energy in exponentially many coupled classical oscillators under
+sparse oracle access, establishing classical hardness for that specific task
+rather than oscillator simulation in general. Notably, the walk returns the
+exit label without an explicit path, as recording history destroys the
+interference behind the speedup and makes forgetting essential~\cite{childs2023}.
+Natural next steps are to benchmark full query-cost scaling on larger trees and
+test other forms of disorder. Taken together, our case studies show that a
+quantum-walk speedup does not arise from unitary evolution alone: it emerges
+only when graph structure creates a small invariant subspace, coherent dynamics
+carry amplitude across it with sufficient success probability, and the oracle
+model permits an efficient implementation.
 
 % =====================================================================
+\clearpage
 \section*{Contribution statement}
 
 \textit{Author confirmation pending: }
@@ -984,13 +966,14 @@ responsibility for its content.
     (Sections~\ref{sec:crossing} to~\ref{sec:classical}),
     \texttt{fig\_circuit.py} (the Qiskit circuit in
     Section~\ref{sec:algorithm}), and \texttt{fig\_disorder.py}
-    (Section~\ref{sec:disorder}), verifying quoted numerical values against
-    code outputs.
+    (Figure~\ref{fig:disorder}, Section~\ref{sec:discussion}), verifying quoted
+    numerical values against code outputs.
   \item \textbf{Analysis.} AI tools assisted in checking the analytical
     derivations and experiments of Sections~\ref{sec:crossing}
-    to~\ref{sec:disorder}: the argument for the front speed, the transmission
-    formula in Eq.~\eqref{eq:transmission} and its average $5/6$, the
-    random-walk recurrence, the empirical fit in Eq.~\eqref{eq:disorder}, and
+    to~\ref{sec:classical} and Section~\ref{sec:discussion}: the argument for
+    the front speed, the transmission formula in Eq.~\eqref{eq:transmission}
+    and its average $5/6$, the random-walk hitting-time analysis, the empirical
+    disorder fit in Section~\ref{sec:discussion}, and
     the circuit decomposition in Figure~\ref{fig:circuit} following~\cite{childs2003}.
   \item \textbf{Sources.} Agents helped retrieve and cross-check statements
     from Ref.~\cite{childs2003} and Ref.~\cite{babbush2023}, and verified the

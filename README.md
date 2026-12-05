@@ -61,7 +61,7 @@ Static random on-site energies $H = A + W\sum_v \xi_v |v\rangle\langle v|$ leave
 ## Repository Structure
 
 ```text
-Quantum-Walk/
+Quantum-Walk-and-Heat-Diffusion/
 ├── paper.pdf              # Final report (12 pages)
 ├── paper.tex              # LaTeX source of the report
 ├── requirements.txt       # Python dependencies

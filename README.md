@@ -3,8 +3,8 @@
 **Applications to Grover Search and Welded Tree Traversal**  
 Mads Moegelvang, Niccolò Pasi, Justin Stoica — *University of California, Berkeley*
 
-<p>
-  <img src="figures/berkeley_seal.png" width="72" alt="University of California, Berkeley" />
+<p align="center">
+  <img src="figures/berkeley_seal.png" width="105" alt="University of California, Berkeley" />
 </p>
 
 > **Paper:** [**`paper.pdf`**](https://npasi.github.io/Quantum-Walk-and-Heat-Diffusion/paper.pdf) (12 pages, main text in 10 pages) · **LaTeX source:** [`paper.tex`](paper.tex)

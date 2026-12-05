@@ -1,22 +1,11 @@
-"""Scaling of the welded-tree quantum walk with the depth n (line model, H = A).
-
-Run:  python3 fig_scaling.py
-Writes figures/fig_scaling.pdf and prints the numbers quoted in the paper.
-
-(a) Time of the first peak of the exit probability, against the prediction
-    from the fastest wave on the line, (2n+1) / (2 sqrt 2).
-(b) Success probability of two measurement strategies: stop at the first peak,
-    or stop at a uniformly random time (long-time average, as in Childs et al.).
-(c) Cost of finding the exit: mean number of steps of the classical random
-    walk against the expected total evolution time of the quantum walk.
-"""
+"""Arrival time, exit probability, and hitting-time scaling (Figure 5)."""
 import numpy as np
 import matplotlib.pyplot as plt
 
 from common import (BLUE, ORANGE, INK2, style, save, reduced_A,
                     exit_probability, first_peak)
 
-V_MAX = 2 * np.sqrt(2)  # fastest group velocity on a line with hopping sqrt(2)
+V_MAX = 2 * np.sqrt(2)
 
 
 def quantum_scaling(ns, dt=0.01):
@@ -31,8 +20,6 @@ def quantum_scaling(ns, dt=0.01):
 
 
 def long_time_average(n):
-    """lim_{T->inf} (1/T) int_0^T P_exit(t) dt = sum_E |<in|E>|^2 |<out|E>|^2.
-    Also returns the largest difference between |<in|E>| and |<out|E>|."""
     w, V = np.linalg.eigh(reduced_A(n))
     p_in, p_out = V[0] ** 2, V[-1] ** 2
     return float(p_in @ p_out), float(np.abs(p_in - p_out).max()), float(np.diff(w).min())
@@ -44,20 +31,15 @@ def finite_time_average(n, T, dt=0.02):
 
 
 def classical_hitting_time(n):
-    """Mean number of steps for the classical random walk (move to a uniformly
-    random neighbour) to go from the entrance to the exit. On the levels this
-    is a birth-death chain: forward with probability 1 at the entrance, 2/3 on
-    levels 1..n, and 1/3 on levels n+1..2n."""
     total, h = 0.0, 0.0
     for j in range(2 * n + 1):
         p = 1.0 if j == 0 else (2 / 3 if j <= n else 1 / 3)
-        h = 1 / p + (1 - p) / p * h  # mean time to go from level j to j+1
+        h = 1 / p + (1 - p) / p * h
         total += h
     return total
 
 
 def classical_hitting_time_mc(n, walks, rng):
-    """Monte Carlo check of classical_hitting_time on the full graph."""
     from fig_welded import full_welded_tree
     A, level = full_welded_tree(n, rng)
     nbrs = [np.flatnonzero(row) for row in A]
@@ -84,7 +66,6 @@ def main():
         print(f"  n={n:3d}  t_peak={t_peak[i]:8.3f}  (2n+1)/(2 sqrt2)={dist[i] / V_MAX:8.3f}  "
               f"delay={delay[i]:.3f}  P_peak={p_peak[i]:.4f}")
 
-    # delay behind the fastest wave: c * (2n+2)^(1/3) + d
     big = ns >= 10
     X = np.c_[(2 * ns[big] + 2) ** (1 / 3), np.ones(big.sum())]
     (c13, d13), *_ = np.linalg.lstsq(X, delay[big], rcond=None)
@@ -128,7 +109,6 @@ def main():
     expo, pref = np.polyfit(np.log(ns_c[8:]), np.log(q_cost[8:]), 1)
     print(f"Quantum cost t_peak / P_peak, 10<=n<=40: ~ {np.exp(pref):.2f} n^{expo:.2f}")
 
-    # ---------------------------------------------------------------- figure
     style()
     fig, axes = plt.subplots(1, 3, figsize=(6.5, 2.0), layout="constrained")
 

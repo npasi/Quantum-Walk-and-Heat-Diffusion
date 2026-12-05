@@ -7,7 +7,7 @@ Mads Moegelvang, Niccolò Pasi, Justin Stoica — *University of California, Ber
   <img src="figures/berkeley_seal.png" width="105" alt="University of California, Berkeley" />
 </p>
 
-> **Paper:** [**`paper.pdf`**](https://npasi.github.io/Quantum-Walk-and-Heat-Diffusion/paper.pdf) (12 pages, main text in 10 pages) · **LaTeX source:** [`paper.tex`](paper.tex)
+> **Paper:** [**`paper.pdf`**](https://npasi.github.io/Quantum-Walk-and-Heat-Diffusion/paper.pdf) (11 pages, main text in 10 pages) · **LaTeX source:** [`paper.tex`](paper.tex)
 
 <p align="center">
   <img src="figures/fig_spectral.gif" width="92%" alt="Animated comparison of classical diffusion and quantum walk on a 101-vertex cycle" />
@@ -29,10 +29,9 @@ This repository accompanies our report [`paper.pdf`](https://npasi.github.io/Qua
 
 ```text
 Quantum-Walk-and-Heat-Diffusion/
-├── paper.pdf              # Final report (12 pages)
-├── paper.tex              # LaTeX source of the report
+├── paper.tex              # LaTeX source of the report (auto-compiled to GitHub Pages)
 ├── requirements.txt       # Python dependencies
-├── figures/               # Vector PDFs (for LaTeX) and PNGs (for README)
+├── figures/               # Vector PDFs (for LaTeX), PNGs, and README GIFs
 └── src/
     ├── common.py          # Reduced line model and shared plotting style
     ├── check_search.py    # Complete-graph diffusion operator & continuous search checks

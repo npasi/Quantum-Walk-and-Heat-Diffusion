@@ -1,8 +1,4 @@
-"""Shared helpers for the final-paper figures (welded-tree line model, plot style).
-
-Used by fig_scaling.py, fig_weld.py and fig_disorder.py. Needs numpy and
-matplotlib; fig_disorder.py also needs scipy.
-"""
+"""Shared reduced line model and plotting utilities."""
 import os
 
 import numpy as np
@@ -15,7 +11,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIGDIR = os.path.join(ROOT, "figures")
 
-# colours, sizes and line widths match fig_spectral.pdf, fig_grover.pdf, fig_welded.pdf
 BLUE, ORANGE = "#2a78d6", "#eb6834"
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e6e5e0"
 
@@ -40,15 +35,11 @@ def save(fig, name):
     print(f"wrote figures/{name}.pdf and figures/{name}.png")
 
 
-# ---------------------------------------------------------------- line model
 def level_sizes(n):
-    """Number of vertices on each level 0..2n+1 of the welded tree."""
     return np.array([2.0 ** min(j, 2 * n + 1 - j) for j in range(2 * n + 2)])
 
 
 def reduced_A(n):
-    """Adjacency matrix restricted to the column states: a line of 2n+2 sites
-    with hopping sqrt(2), and hopping 2 across the weld (between n and n+1)."""
     d = 2 * n + 2
     A = np.zeros((d, d))
     for j in range(d - 1):
@@ -63,7 +54,6 @@ def reduced_L(n):
 
 
 def exit_probability(H, ts, chunk=4000):
-    """|<exit| exp(-i t H) |entrance>|^2 on the line, for an array of times."""
     w, V = np.linalg.eigh(H)
     c = V[0] * V[-1]
     out = np.empty(len(ts))
@@ -74,8 +64,7 @@ def exit_probability(H, ts, chunk=4000):
 
 
 def first_peak(ts, p, rel_floor=0.2):
-    """First local maximum of p(t) above rel_floor * max(p), refined with a
-    parabola through the three grid points around it. Returns (t, p)."""
+    """First local maximum above rel_floor * max(p), refined parabolically."""
     floor = rel_floor * p.max()
     for k in range(1, len(p) - 1):
         if p[k] > floor and p[k] > p[k - 1] and p[k] >= p[k + 1]:

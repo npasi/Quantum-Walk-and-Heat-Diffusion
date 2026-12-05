@@ -1,21 +1,4 @@
-"""What happens to the welded-tree quantum walk when the level symmetry is broken.
-
-Run:  python3 fig_disorder.py          (about a minute)
-Writes figures/fig_disorder.pdf and prints the numbers quoted in the paper.
-Needs numpy, scipy and matplotlib.
-
-The walk is simulated on the full graph (random weld) with Hamiltonian
-
-    H = A + W * diag(xi),     xi_v uniform in [-1, 1], independent per vertex.
-
-For W = 0 the walk stays in the span of the column states. For W > 0 vertices
-on the same level are no longer equivalent, so amplitude leaks out of that
-span. We record
-  - the largest exit probability up to 1.5 times the clean arrival time,
-  - the weight left in the column subspace at the clean arrival time,
-averaged over disorder samples. As a control we also use disorder that is the
-same for all vertices of a level, which keeps the walk on the line.
-"""
+"""Full-graph welded-tree simulations with static on-site disorder (Figure 7)."""
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import expm_multiply
@@ -28,15 +11,13 @@ SHADES = {6: "#f4b393", 8: "#ef8f61", 10: ORANGE, 12: "#a8401a"}
 
 
 def welded_tree(n, rng):
-    """Sparse adjacency matrix of the welded tree and the level of each vertex.
-    Vertex 0 is the entrance; the exit is the root of the second tree."""
     per_tree = 2 ** (n + 1) - 1
     N = 2 * per_tree
     v = np.arange(per_tree)
     depth = np.floor(np.log2(v + 1)).astype(int)
     level = np.concatenate([depth, 2 * n + 1 - depth])
     rows, cols = [], []
-    parents = v[: per_tree // 2]  # heap numbering: children of v are 2v+1, 2v+2
+    parents = v[: per_tree // 2]
     for off in (0, per_tree):
         for child in (2 * parents + 1, 2 * parents + 2):
             rows.append(off + parents)
@@ -52,11 +33,10 @@ def welded_tree(n, rng):
     A = sp.coo_matrix((np.ones(len(r)), (r, c)), shape=(N, N))
     A = (A + A.T).tocsr()
     assert A.max() == 1 and (A.sum(1).A1[1:per_tree] == 3).all()
-    return A, level, per_tree  # per_tree is the index of the exit
+    return A, level, per_tree
 
 
 def run(n, W, rng, ts, per_level=False):
-    """Returns (P_exit(t), weight in the column subspace(t)) for one sample."""
     A, level, exit_v = welded_tree(n, rng)
     N = A.shape[0]
     if per_level:
@@ -67,7 +47,6 @@ def run(n, W, rng, ts, per_level=False):
     psi0 = np.zeros(N, dtype=complex)
     psi0[0] = 1.0
     psi = expm_multiply(-1j * H, psi0, start=ts[0], stop=ts[-1], num=len(ts))
-    # column states: uniform superposition over each level
     size = np.bincount(level).astype(float)
     cols = sp.csr_matrix((1 / np.sqrt(size[level]), (level, np.arange(N))),
                          shape=(2 * n + 2, N))
@@ -87,7 +66,7 @@ def main():
     for n in depths:
         tt = np.arange(0, n + 12, 0.005)
         t_clean[n], p_clean[n] = first_peak(tt, exit_probability(reduced_A(n), tt))
-        ts = np.linspace(0, 1.5 * t_clean[n], 301)  # ts[200] is the clean arrival time
+        ts = np.linspace(0, 1.5 * t_clean[n], 301)
         for a, W in enumerate(Ws):
             for s in range(samples if W > 0 else 2):
                 p_exit, in_sub = run(n, W, rng, ts)
@@ -109,7 +88,6 @@ def main():
     for a, W in enumerate(Ws):
         print(f"  {W:4.2f} " + "".join(f"  {kept[n][a].mean():7.4f}" for n in depths))
 
-    # decay rate: ln(rel) = -c W^2 t_clean, fitted for small disorder
     xs, ys = [], []
     for n in depths:
         m = (Ws > 0) & (Ws <= 0.6)
@@ -125,7 +103,6 @@ def main():
     print(f"  W at which the exit probability halves: "
           + ", ".join(f"n={n}: {np.sqrt(np.log(2) / (c * t_clean[n])):.2f}" for n in depths))
 
-    # control: the same disorder on all vertices of a level keeps the walk on the line
     n, W = 10, 0.6
     ts = np.linspace(0, 1.5 * t_clean[n], 301)
     ctrl = [run(n, W, rng, ts, per_level=True) for _ in range(samples)]
@@ -134,12 +111,10 @@ def main():
           f"relative to W=0: {np.mean([p.max() for p, _ in ctrl]) / peak[n][0].mean():.3f} "
           f"(vertex disorder: {rel[n][list(Ws).index(W)]:.3f})")
 
-    # weight in the column subspace over time, n = 10
     traces = {}
     for W in (0.2, 0.4, 0.8):
         traces[W] = np.mean([run(10, W, rng, ts)[1] for _ in range(samples)], axis=0)
 
-    # ---------------------------------------------------------------- figure
     style()
     fig, axes = plt.subplots(1, 3, figsize=(6.5, 2.0), layout="constrained")
 

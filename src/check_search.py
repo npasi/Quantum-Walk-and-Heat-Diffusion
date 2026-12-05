@@ -1,13 +1,4 @@
-"""Numerical checks for the search section (complete graph K_N).
-
-Run:  python3 check_search.py
-Prints the numbers quoted in the paper; makes no figure.
-
-1. exp(-i L pi / N) equals Grover's diffusion operator 2|s><s| - I.
-2. Continuous-time search (Farhi-Gutmann, Childs-Goldstone): the walk with the
-   marked vertex added to the Hamiltonian, H = L / N - |w><w|, started in the
-   uniform state |s>, is at the marked vertex with probability sin^2(t / sqrt N).
-"""
+"""Numerical verification for Grover diffusion and continuous-time search on K_N."""
 import numpy as np
 
 

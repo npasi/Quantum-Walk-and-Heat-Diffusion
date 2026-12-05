@@ -11,7 +11,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage[font=small,labelfont=bf,skip=5pt]{caption}
-\IfFileExists{needspace.sty}{\usepackage{needspace}}{\newcommand{\needspace}[1]{}} % keeps a heading and the lines after it on one page
+\IfFileExists{needspace.sty}{\usepackage{needspace}}{\newcommand{\needspace}[1]{}}
 \usepackage[table]{xcolor}
 \usepackage{tikz}
 \definecolor{accent}{HTML}{1F4E79}
@@ -21,7 +21,6 @@
 \definecolor{caltint}{HTML}{F2F5F9}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=accent]{hyperref}
 
-% Balanced float placement and spacing (prevents large empty gaps at page bottoms)
 \renewcommand{\topfraction}{0.88}
 \renewcommand{\bottomfraction}{0.75}
 \renewcommand{\textfraction}{0.10}
@@ -36,7 +35,6 @@
 \newcommand{\tpeak}{t_{\mathrm{peak}}}
 \newcommand{\Ppeak}{P_{\mathrm{peak}}}
 
-% Refined typographic hierarchy (bold sections/subsections, italic run-in paragraphs)
 \makeatletter
 \@secpenalty=0
 \renewcommand\section{\@startsection{section}{1}{\z@}%
@@ -53,7 +51,6 @@
   {\normalfont\normalsize\itshape}}
 \makeatother
 
-% Node styles for the drawings (sizes and colours as in the interim report).
 \tikzset{
   vtx/.style={circle,draw=black!70,fill=blue!12,inner sep=0pt},
   root/.style={circle,draw=black!80,fill=orange!45,inner sep=0pt},
@@ -761,8 +758,8 @@ Section~\ref{sec:discussion}.
 
 \paragraph{From quantum dynamics to algorithmic speedup.}
 Both examples share the same structural mechanism: symmetry confines the walk
-to a small invariant subspace. A two-dimensional rotation plane in Grover
-search, and a $(2n+2)$-dimensional chain on the welded tree along which a wave
+to a small invariant subspace, namely a two-dimensional rotation plane in Grover
+search and a $(2n+2)$-dimensional chain on the welded tree along which a wave
 front propagates coherently to the exit. Classical diffusion shares this
 symmetry but gains nothing from it, seeing a central valley where amplitudes
 see a flat line.
@@ -871,14 +868,10 @@ model permits an efficient implementation.
 
 % =====================================================================
 \clearpage
-\section*{Contribution statement}
-
-\textit{Author confirmation pending: }
-
 \section*{Acknowledgements}
 
-We thank the C191A course staff for their feedback on our proposal, which led
-us to concentrate on the welded tree and pointed us to
+We thank the C191A course staff for their feedback on our proposal,
+which led us to concentrate on the welded tree and pointed us to
 Ref.~\cite{babbush2023}.
 
 % =====================================================================
@@ -934,74 +927,5 @@ of forgetting, \emph{Proc. 14th ITCS}, LIPIcs \textbf{251}, 37:1--37:22
 (2023). arXiv:2211.12447.
 
 \end{thebibliography}
-
-% =====================================================================
-\clearpage
-\section*{Statement on the use of AI tools}
-
-% AUTHOR CONFIRMATION REQUIRED: verify all tools, model names,
-% work attribution and compliance with the course disclosure policy.
-We used AI assistants and agentic workflows from both Anthropic (Claude) and
-Google (Gemini) throughout the project, working through interactive chat
-interfaces and coding agents operating directly on our repository and \LaTeX{}
-source under author supervision. All use is described below. Everything written
-here was directed, reviewed, and verified by us, and we take full
-responsibility for its content.
-
-\paragraph{Use in the project work.}
-\begin{itemize}
-  \item \textbf{Scoping.} AI assistants helped summarise the course rubric and
-    organise the structure of both reports. When we asked whether the Szegedy
-    framework was essential to our storyline, they recommended keeping it to a
-    brief mention, in line with our GSI's feedback to narrow the scope; we
-    agreed.
-  \item \emergencystretch=4em
-    \textbf{Simulation code and agent-assisted verification.} Claude and Gemini
-    agents helped generate, run, and audit the Python scripts behind our
-    results: \texttt{fig\_spectral.py} (Figure~\ref{fig:spectral}),
-    \texttt{fig\_grover.py} and \texttt{check\_search.py}
-    (Section~\ref{sec:grover}), \texttt{fig\_welded.py}
-    (Sections~\ref{sec:reduction} and~\ref{sec:versus}),
-    \texttt{fig\_scaling.py} and \texttt{fig\_weld.py}
-    (Sections~\ref{sec:crossing} to~\ref{sec:classical}),
-    \texttt{fig\_circuit.py} (the Qiskit circuit in
-    Section~\ref{sec:algorithm}), and \texttt{fig\_disorder.py}
-    (Figure~\ref{fig:disorder}, Section~\ref{sec:discussion}), verifying quoted
-    numerical values against code outputs.
-  \item \textbf{Analysis.} AI tools assisted in checking the analytical
-    derivations and experiments of Sections~\ref{sec:crossing}
-    to~\ref{sec:classical} and Section~\ref{sec:discussion}: the argument for
-    the front speed, the transmission formula in Eq.~\eqref{eq:transmission}
-    and its average $5/6$, the random-walk hitting-time analysis, the empirical
-    disorder fit in Section~\ref{sec:discussion}, and
-    the circuit decomposition in Figure~\ref{fig:circuit} following~\cite{childs2003}.
-  \item \textbf{Sources.} Agents helped retrieve and cross-check statements
-    from Ref.~\cite{childs2003} and Ref.~\cite{babbush2023}, and verified the
-    bibliographic metadata of the remaining references.
-  \item \textbf{Understanding the theory.} We used Claude and Gemini as study
-    aids to test our intuition on concepts such as why the Laplacian acts as a
-    natural Hamiltonian, how invariant subspaces govern quantum-walk transport,
-    and how discrete-time Szegedy walks differ from continuous-time walks. All
-    cited technical results are taken directly from the references.
-\end{itemize}
-
-\paragraph{Use in writing the report.}
-\begin{itemize}
-  \item \textbf{Drafting and editorial refinement.} AI agents (Claude and
-    Gemini) were used primarily as an editorial refiner on our outlines,
-    content decisions, and section drafts: tightening prose, smoothing
-    transitions, simplifying notation, checking scientific precision, and
-    adjusting \LaTeX{} layout and compilation across iterative revision passes
-    directed by the authors.
-  \item \textbf{Illustrations.} AI agents helped produce and adjust the TikZ
-    diagrams (example graph, $K_6$, welded tree, and the line comparison in
-    Figure~\ref{fig:line}) and plotting scripts at our request; the circuit in
-    Figure~\ref{fig:circuit} is rendered by Qiskit.
-  \item \textbf{References.} AI assistants suggested relevant background
-    references including
-    Refs.~\cite{farhi1998,childs2002,childsgoldstone2004,keating2007,childs2023}.
-\end{itemize}
-
-
 
 \end{document}

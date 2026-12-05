@@ -1,10 +1,4 @@
-"""Generate animated GIFs comparing classical heat diffusion and the
-continuous-time quantum walk on a 101-vertex cycle (for README.md).
-
-Writes:
-  - figures/fig_spectral.gif   (live probability profiles + spread sigma(t))
-  - figures/fig_spacetime.gif  (animated space-time panels of Figure 1a, 1b)
-"""
+"""Generate animated Figure 1 GIFs (fig_spectral.gif and fig_spacetime.gif)."""
 import os
 import numpy as np
 import matplotlib.pyplot as plt
@@ -13,7 +7,6 @@ from matplotlib.colors import LinearSegmentedColormap
 
 from common import INK, INK2, GRID, FIGDIR, style
 
-# Diffusion = light blue, Quantum walk = dark blue (Berkeley navy)
 LIGHT_BLUE = "#5aa9e6"
 DARK_BLUE = "#003262"
 
@@ -56,7 +49,6 @@ def make_profile_gif(v, w, V, c):
     fig.patch.set_facecolor("white")
     fig.suptitle("Classical vs Quantum Diffusion", fontsize=11.0, y=0.97, color=INK)
 
-    # Left panel: probability distributions
     ax0.set_xlim(-50, 50)
     ax0.set_ylim(0.0, 0.34)
     ax0.set_xlabel(r"vertex $v$")
@@ -74,7 +66,6 @@ def make_profile_gif(v, w, V, c):
     )
     fills = []
 
-    # Right panel: spread sigma(t)
     t_ref = np.linspace(0.0, 20.0, 200)
     ax1.plot(t_ref, np.sqrt(2.0 * t_ref), color="#b5b3ad", lw=1.0, ls=":",
              label=r"$\sqrt{2t}$")
@@ -127,8 +118,6 @@ def make_profile_gif(v, w, V, c):
 
 
 def make_spacetime_gif(v, w, V, c):
-    """Animate the first two panels of Figure 1 (diffusion and quantum walk
-    space-time maps) using the matching light-blue and dark-blue colormaps."""
     n_t = 161
     ts = np.linspace(0.0, 20.0, n_t)
     N = len(v)
@@ -151,7 +140,6 @@ def make_spacetime_gif(v, w, V, c):
     )
     fig.patch.set_facecolor("white")
 
-    # Match Figure 1 box spines
     for ax in (ax0, ax1):
         for spine in ("top", "right", "bottom", "left"):
             ax.spines[spine].set_visible(True)
@@ -186,13 +174,11 @@ def make_spacetime_gif(v, w, V, c):
     ax1.set_xlim(-46, 46)
     ax0.set_ylim(0.0, 20.0)
 
-    # Subtle advancing time cursor
     cur0 = ax0.axhline(0.0, color=LIGHT_BLUE, lw=0.9, alpha=0.75)
     cur1 = ax1.axhline(0.0, color=DARK_BLUE, lw=0.9, alpha=0.65)
 
     fig.tight_layout(w_pad=1.6)
 
-    # 80 advancing frames (stride 2 over 161 time rows) + 26 hold frames
     step_indices = list(range(2, n_t, 2)) + [n_t - 1]
     frames = step_indices + [n_t - 1] * 26
 

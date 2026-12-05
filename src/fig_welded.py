@@ -1,22 +1,4 @@
-"""Figure 3 of the paper: classical vs quantum walk on the welded tree.
-
-Run:  python3 fig_welded.py
-Needs numpy and matplotlib. Writes figures/fig_welded.pdf and
-figures/fig_welded.png and prints the numbers quoted in the text.
-
-Method. Started from the entrance, both walks stay uniform inside each level
-of the welded tree, so they can be followed exactly in the (2n+2)-dimensional
-"column" basis instead of on all 2^(n+2)-2 vertices:
-
-    A_red[j, j+1] = sqrt(2)   (tree edges),   A_red[n, n+1] = 2   (the weld)
-    L_red         = diag(deg) - A_red,  deg = 3 except 2 at the two roots
-
-    quantum:    amplitude on column j   c(t) = exp(-i t H_red) e_0,  P_j = |c_j|^2
-    classical:  column coefficients     c(t) = exp(-t L_red) e_0,    P_j = sqrt(N_j) c_j
-
-The script first checks this reduction against the full graph (with a random
-weld) for a small depth, then uses the reduced model for larger depths.
-"""
+"""Welded-tree reduction check and classical vs. quantum walk (Figure 4)."""
 import os
 
 import numpy as np
@@ -26,14 +8,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# colours, sizes and line widths match fig_spectral.pdf and fig_grover.pdf
 BLUE, ORANGE = "#2a78d6", "#eb6834"
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e6e5e0"
 
 
-# ---------------------------------------------------------------- reduced model
 def level_sizes(n):
-    """Number of vertices on each level 0..2n+1."""
     return np.array([2.0 ** min(j, 2 * n + 1 - j) for j in range(2 * n + 2)])
 
 
@@ -52,40 +31,33 @@ def reduced_L(n):
 
 
 def quantum_levels(H, ts):
-    """|c_j(t)|^2 for c(t) = exp(-i t H) e_0. Shape (len(ts), dim)."""
     w, V = np.linalg.eigh(H)
-    amp = (V * V[0]) @ np.exp(-1j * np.outer(w, ts))  # (dim, T)
+    amp = (V * V[0]) @ np.exp(-1j * np.outer(w, ts))
     return np.abs(amp.T) ** 2
 
 
 def classical_levels(n, ts):
-    """Probability on each level under exp(-t L). Shape (len(ts), dim)."""
     w, V = np.linalg.eigh(reduced_L(n))
-    c = (V * V[0]) @ np.exp(-np.outer(w, ts))  # (dim, T)
+    c = (V * V[0]) @ np.exp(-np.outer(w, ts))
     return c.T * np.sqrt(level_sizes(n))
 
 
 def first_peak(ts, p, floor=0.01):
-    """First local maximum of p(t) above `floor`."""
     for k in range(1, len(p) - 1):
         if p[k] > floor and p[k] > p[k - 1] and p[k] >= p[k + 1]:
             return ts[k], p[k]
     raise RuntimeError("no peak found")
 
 
-# ------------------------------------------------------- full graph (for checks)
 def full_welded_tree(n, rng):
-    """Adjacency matrix of two depth-n binary trees welded by a random cycle.
-
-    Returns (A, level) where level[v] is the level 0..2n+1 of vertex v.
-    """
+    """Adjacency matrix and level indices of a random depth-n welded tree."""
     per_tree = 2 ** (n + 1) - 1
     N = 2 * per_tree
     A = np.zeros((N, N))
     level = np.zeros(N, dtype=int)
     for tree in (0, 1):
         off = tree * per_tree
-        for v in range(per_tree):  # heap numbering: children of v are 2v+1, 2v+2
+        for v in range(per_tree):
             depth = int(np.floor(np.log2(v + 1)))
             level[off + v] = depth if tree == 0 else 2 * n + 1 - depth
             for c in (2 * v + 1, 2 * v + 2):
@@ -95,14 +67,13 @@ def full_welded_tree(n, rng):
     left = rng.permutation(np.arange(m) + (m - 1))
     right = rng.permutation(np.arange(m) + (m - 1)) + per_tree
     cycle = np.empty(2 * m, dtype=int)
-    cycle[0::2], cycle[1::2] = left, right  # alternate left leaf, right leaf
+    cycle[0::2], cycle[1::2] = left, right
     for a, b in zip(cycle, np.roll(cycle, -1)):
         A[a, b] = A[b, a] = 1
     return A, level
 
 
 def check_reduction(n=6, seed=0):
-    """Largest difference between full-graph and reduced level probabilities."""
     rng = np.random.default_rng(seed)
     A, level = full_welded_tree(n, rng)
     L = np.diag(A.sum(1)) - A
@@ -110,12 +81,12 @@ def check_reduction(n=6, seed=0):
     lump = np.zeros((2 * n + 2, A.shape[0]))
     lump[level, np.arange(A.shape[0])] = 1.0
     start = np.zeros(A.shape[0])
-    start[0] = 1.0  # entrance = root of the left tree
+    start[0] = 1.0
 
     def full(H, quantum):
         w, V = np.linalg.eigh(H)
         phase = np.exp((-1j if quantum else -1.0) * np.outer(w, ts))
-        x = V @ (phase * (V.T @ start)[:, None])  # (N, T)
+        x = V @ (phase * (V.T @ start)[:, None])
         return (lump @ (np.abs(x) ** 2 if quantum else x.real)).T
 
     return {
@@ -125,13 +96,11 @@ def check_reduction(n=6, seed=0):
     }
 
 
-# ------------------------------------------------------------------------- main
 def main():
     print("Reduction check against the full graph, n = 6 (254 vertices):")
     for name, err in check_reduction().items():
         print(f"  {name:13s} max |full - reduced| = {err:.1e}")
 
-    # scaling with depth
     ns = np.arange(2, 41)
     peak = {"A": [], "L": []}
     when = {"A": [], "L": []}
@@ -143,9 +112,8 @@ def main():
             peak[key].append(p)
     peak = {k: np.array(v) for k, v in peak.items()}
     when = {k: np.array(v) for k, v in when.items()}
-    classical_limit = 1.0 / (2.0 ** (ns + 2) - 2)  # uniform over all vertices
+    classical_limit = 1.0 / (2.0 ** (ns + 2) - 2)
 
-    # the classical exit probability never exceeds its long-time limit
     ns_cl = np.arange(2, 21)
     cl_max = []
     for n in ns_cl:
@@ -169,7 +137,6 @@ def main():
           f"(wavefront speed 2*sqrt(2) would give slope {1 / np.sqrt(2):.3f})")
     print(f"Peak height (H=A, n>=10): roughly n^{expo:.2f}")
 
-    # ---------------------------------------------------------------- figure
     plt.rcParams.update({
         "font.family": "serif", "font.size": 9, "mathtext.fontset": "cm",
         "axes.spines.top": False, "axes.spines.right": False,
@@ -186,7 +153,6 @@ def main():
     Pq = quantum_levels(reduced_A(n), ts)
     levels = np.arange(2 * n + 2)
 
-    # same size as Figure 1 of the report: 6.5 in x 2.0 in, included at full width
     fig, axes = plt.subplots(1, 3, figsize=(6.5, 2.0), layout="constrained",
                              gridspec_kw={"width_ratios": [1, 1, 1.05]})
     for ax, P, title in (

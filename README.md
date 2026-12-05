@@ -9,6 +9,12 @@ Mads Moegelvang, Niccolò Pasi, Justin Stoica — *University of California, Ber
 
 > **Paper:** [**`paper.pdf`**](https://npasi.github.io/Quantum-Walk-and-Heat-Diffusion/paper.pdf) (12 pages, main text in 10 pages) · **LaTeX source:** [`paper.tex`](paper.tex)
 
+<p align="center">
+  <img src="figures/fig_spectral.gif" width="92%" alt="Animated comparison of classical diffusion and quantum walk on a 101-vertex cycle" />
+  <br />
+  <em>Classical heat diffusion (e<sup>&minus;tL</sup>) vs. continuous-time quantum walk (e<sup>&minus;itL</sup>) on a 101-vertex cycle.</em>
+</p>
+
 ---
 
 ## Overview
@@ -89,7 +95,8 @@ Quantum-Walk-and-Heat-Diffusion/
     ├── fig_weld.py        # Weld scattering and Figure 3c
     ├── fig_scaling.py     # Scaling up to n = 400 and Figure 5
     ├── fig_circuit.py     # Qiskit n = 2 circuit simulation and Figure 6
-    └── fig_disorder.py    # Sparse full-graph disorder runs up to n = 12 and Figure 7
+    ├── fig_disorder.py    # Sparse full-graph disorder runs up to n = 12 and Figure 7
+    └── make_spectral_gif.py  # Animated Figure 1 GIF for the README
 ```
 
 ---

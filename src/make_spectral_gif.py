@@ -9,7 +9,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, PillowWriter
 
-from common import BLUE, ORANGE, INK, INK2, GRID, FIGDIR, style
+from common import INK, INK2, GRID, FIGDIR, style
+
+# Diffusion = light blue, Quantum walk = dark blue (Berkeley navy)
+LIGHT_BLUE = "#5aa9e6"
+DARK_BLUE = "#003262"
 
 
 def main():
@@ -48,21 +52,23 @@ def main():
         sig_q_all[k] = np.sqrt(np.sum((v ** 2) * p_q))
 
     fig, (ax0, ax1) = plt.subplots(
-        1, 2, figsize=(8.4, 2.9), dpi=140,
+        1, 2, figsize=(8.4, 3.0), dpi=140,
         gridspec_kw={"width_ratios": [1.55, 1.0]},
     )
     fig.patch.set_facecolor("white")
+    fig.suptitle("Classical vs Quantum Diffusion", fontsize=11.0, y=0.97, color=INK)
 
     # Left panel: probability distributions
     ax0.set_xlim(-50, 50)
     ax0.set_ylim(0.0, 0.34)
     ax0.set_xlabel(r"vertex $v$")
     ax0.set_ylabel("probability")
-    ax0.set_title("Probability on a 101-vertex cycle", pad=7)
     ax0.grid(True, axis="y")
 
-    line_cl, = ax0.plot([], [], color=BLUE, lw=2.0, label=r"Diffusion $e^{-tL}$")
-    line_q, = ax0.plot([], [], color=ORANGE, lw=1.8, label=r"Quantum walk $e^{-itL}$")
+    line_cl, = ax0.plot([], [], color=LIGHT_BLUE, lw=2.1, zorder=3,
+                        label=r"Diffusion $e^{-tL}$")
+    line_q, = ax0.plot([], [], color=DARK_BLUE, lw=1.8, zorder=4,
+                       label=r"Quantum walk $e^{-itL}$")
     ax0.legend(loc="upper left", frameon=False, fontsize=8.5, handlelength=1.8)
     time_txt = ax0.text(
         0.97, 0.92, "", transform=ax0.transAxes,
@@ -77,20 +83,19 @@ def main():
     ax1.plot(t_ref, np.sqrt(2.0) * t_ref, color="#b5b3ad", lw=1.0, ls="--",
              label=r"$\sqrt{2}\,t$")
 
-    sig_line_cl, = ax1.plot([], [], color=BLUE, lw=2.2)
-    sig_line_q, = ax1.plot([], [], color=ORANGE, lw=2.2)
-    dot_cl, = ax1.plot([], [], "o", color=BLUE, ms=5.0, zorder=5)
-    dot_q, = ax1.plot([], [], "o", color=ORANGE, ms=5.0, zorder=5)
+    sig_line_cl, = ax1.plot([], [], color=LIGHT_BLUE, lw=2.3, zorder=3)
+    sig_line_q, = ax1.plot([], [], color=DARK_BLUE, lw=2.2, zorder=4)
+    dot_cl, = ax1.plot([], [], "o", color=LIGHT_BLUE, ms=5.0, zorder=5)
+    dot_q, = ax1.plot([], [], "o", color=DARK_BLUE, ms=5.0, zorder=6)
 
     ax1.set_xlim(0.0, 20.6)
     ax1.set_ylim(0.0, 30.0)
     ax1.set_xlabel(r"time $t$")
     ax1.set_ylabel(r"spread $\sigma(t)$")
-    ax1.set_title(r"Width of distribution", pad=7)
     ax1.grid(True)
     ax1.legend(loc="upper left", frameon=False, fontsize=8.5, handlelength=1.8)
 
-    fig.tight_layout(w_pad=1.8)
+    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.92], w_pad=1.8)
 
     def update(frame):
         idx = min(frame, n_run - 1)
@@ -104,8 +109,8 @@ def main():
 
         line_cl.set_data(v, p_cl)
         line_q.set_data(v, p_q)
-        fills.append(ax0.fill_between(v, 0.0, p_cl, color=BLUE, alpha=0.16, lw=0))
-        fills.append(ax0.fill_between(v, 0.0, p_q, color=ORANGE, alpha=0.15, lw=0))
+        fills.append(ax0.fill_between(v, 0.0, p_cl, color=LIGHT_BLUE, alpha=0.22, lw=0, zorder=1))
+        fills.append(ax0.fill_between(v, 0.0, p_q, color=DARK_BLUE, alpha=0.14, lw=0, zorder=2))
         time_txt.set_text(rf"$t = {t:4.1f}$")
 
         t_slice = ts_run[:idx + 1]

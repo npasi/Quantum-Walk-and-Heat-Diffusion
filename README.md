@@ -3,7 +3,11 @@
 **Applications to Grover Search and Welded Tree Traversal**  
 Mads Moegelvang, Niccolò Pasi, Justin Stoica — *University of California, Berkeley*
 
-> **Paper:** [**`paper.pdf`**](paper.pdf) (12 pages, main text in 10 pages) · **LaTeX source:** [`paper.tex`](paper.tex)
+<p>
+  <img src="figures/berkeley_seal.png" width="72" alt="University of California, Berkeley" />
+</p>
+
+> **Paper:** [**`paper.pdf`**](https://npasi.github.io/Quantum-Walk-and-Heat-Diffusion/paper.pdf) (12 pages, main text in 10 pages) · **LaTeX source:** [`paper.tex`](paper.tex)
 
 ---
 
@@ -11,7 +15,7 @@ Mads Moegelvang, Niccolò Pasi, Justin Stoica — *University of California, Ber
 
 Heat diffusion on a graph ($\dot p = -Lp$, solution $e^{-tL}$) and a continuous-time quantum walk ($|\psi(t)\rangle = e^{-itH}|\psi(0)\rangle$) share the same spectral structure, yet behave differently: diffusion damps every non-uniform eigenmode until only the uniform distribution remains, whereas unitary evolution preserves amplitudes and accumulates relative phases.
 
-This repository accompanies our report [`paper.pdf`](paper.pdf), which examines when graph symmetry turns this difference into a computational advantage—first on the complete graph $K_N$ (Grover search), and then on the welded-tree graph of Childs *et al.* (exponential oracle separation), together with a small-scale Qiskit circuit implementation and a full-graph disorder study.
+This repository accompanies our report [`paper.pdf`](https://npasi.github.io/Quantum-Walk-and-Heat-Diffusion/paper.pdf), which examines when graph symmetry turns this difference into a computational advantage—first on the complete graph $K_N$ (Grover search), and then on the welded-tree graph of Childs *et al.* (exponential oracle separation), together with a small-scale Qiskit circuit implementation and a full-graph disorder study.
 
 ---
 
